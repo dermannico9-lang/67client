@@ -1,56 +1,38 @@
-plugins {
-    id 'net.fabricmc.fabric-loom' version "${loom_version}"
-    id 'maven-publish'
-}
+name: Build Meteor Addon
 
-version = project.mod_version
-group = project.maven_group
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 
-base {
-    archivesName = project.archives_base_name
-}
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-repositories {
-    mavenCentral()
-    maven {
-        name = "Meteor Dev Releases"
-        url = "https://maven.meteordev.org/releases"
-    }
-    maven {
-        name = "Meteor Dev Snapshots"
-        url = "https://maven.meteordev.org/snapshots"
-    }
-}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '25'
 
-    // Meteor Client 26.3 snapshot API
-    modImplementation "meteordevelopment:meteor-client:${project.minecraft_version}-SNAPSHOT"
-}
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
 
-processResources {
-    inputs.property "version", project.version
-    inputs.property "mc_version", project.minecraft_version
+      - name: Build Mod
+        run: gradle build --no-daemon
 
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version, "mc_version": project.minecraft_version
-    }
-}
-
-tasks.withType(JavaCompile).configureEach {
-    it.options.release = 25
-}
-
-java {
-    withSourcesJar()
-    sourceCompatibility = JavaVersion.VERSION_25
-    targetCompatibility = JavaVersion.VERSION_25
-}
-
-jar {
-    from("LICENSE") {
-        rename { "${it}_${project.base.archivesName.get()}" }
-    }
-}
+      - name: Upload Built Mod JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: placethrough-meteor-addon-26.3
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+            
