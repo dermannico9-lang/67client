@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "placethrough-addon",
+  "version": "${version}",
+  "name": "PlaceThrough (Meteor Addon)",
+  "description": "Place cobwebs, carts, or all blocks through entity hitboxes inside Meteor Client.",
+  "authors": ["dermannico9"],
+  "environment": "client",
+  "entrypoints": {
+    "meteor": [
+      "com.dermannico.placethrough.PlaceThroughAddon"
+    ]
+  },
+  "mixins": [
+    "placethrough-addon.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "meteor-client": "*"
+  }
+}
